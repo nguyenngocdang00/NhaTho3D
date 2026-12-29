@@ -122,13 +122,87 @@ for(const s of [-1,1]){
 }
 roof(0,14.4,14.27,9.6,.14,3.6,wall);
 for(const s of [-1,1])bar([0,18.12,14.36],[s*4.85,14.45,14.36],.13,white);
-rose(0,13.6,14.34,1.05);
-for(const x of [-2.55,2.55])for(const y of [11.85,14.8])rose(x,y,14.25,.29);
+// The front photograph shows a quatrefoil behind the outstretched arms,
+// surrounded by a round moulding. The bracket drops almost to the porch roof.
+const medallionY=13.38;
+box(0,medallionY,14.39,8.18,.11,.15,mould);
+box(0,16.27,14.39,.13,3.28,.14,mould);
+place(new T.CircleGeometry(1.57,72),0,medallionY,14.5,wall);
+rib(0,medallionY,14.52,1.56,.085,mould);
+rib(0,medallionY,14.57,1.47,.055,white);
+const quatrefoil=new T.Shape();
+const outline=[];
+for(let i=0;i<=128;i++){
+  const a=i*Math.PI/64,r=.87+.19*Math.cos(4*a);
+  const x=r*Math.cos(a),y=r*Math.sin(a);
+  if(i===0)quatrefoil.moveTo(x,y);else quatrefoil.lineTo(x,y);
+  outline.push(new T.Vector3(x,y,0));
+}
+place(new T.ShapeGeometry(quatrefoil),0,medallionY,14.59,0x778d9a);
+place(new T.TubeGeometry(new T.CatmullRomCurve3(outline.slice(0,-1),true),96,.075,8,true),0,medallionY,14.64,white);
+for(const x of [-2.51,2.51])for(const y of [11.74,15.04])rose(x,y,14.4,.27);
 cross(0,17.9,14.18,1.2);
-box(0,10.55,14.65,.62,2.3,.55,mould);
-dome(0,11.12,14.89,.45,white,[.82,1.7,.64]);
-dome(0,12.04,14.86,.25,white);
-bar([-.74,11.77,14.82],[.74,11.77,14.82],.12,white);
+const stoneLight=0xede8db, stoneShadow=0xc6c5bd, statueZ=15.02;
+pillar(0,9.88,14.72,.31,.14,1.22,mould,8);
+pillar(0,10.69,14.77,.49,.29,.42,white,8);
+pillar(0,10.99,14.83,.58,.46,.19,mould,8);
+pillar(0,11.17,14.84,.51,.57,.17,white,8);
+// Elliptical courses vary the hem, knees, waist and shoulders. Low relief
+// folds remain visible around the back when the visitor orbits the figure.
+function drapery(courses,folds,amplitude){
+  const vertices=[],indices=[],segments=56;
+  for(let row=0;row<courses.length;row++){
+    const [y,rx,rz,cx,cz]=courses[row];
+    for(let i=0;i<segments;i++){
+      const a=i*2*Math.PI/segments;
+      const ripple=1+amplitude*Math.cos(folds*a+y*.95);
+      vertices.push(cx+rx*ripple*Math.cos(a),y,cz+rz*ripple*Math.sin(a));
+      if(row===0)continue;
+      const b=row*segments+i,n=row*segments+(i+1)%segments;
+      indices.push(b-segments,b,n,n,n-segments,b-segments);
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setIndex(indices);g.computeVertexNormals();return g;
+}
+const robe=drapery([[0,.32,.21,.01,0],[.08,.34,.21,0,0],[.26,.29,.19,.015,0],
+  [.61,.23,.17,.026,.008],[.98,.21,.145,.016,0],[1.18,.205,.14,0,0],
+  [1.38,.265,.17,0,0],[1.56,.33,.16,0,-.01],[1.64,.24,.14,0,0],
+  [1.7,.11,.095,0,0]],10,.105);
+place(robe,0,11.29,statueZ,stoneLight);
+function detail(points,r,color){
+  const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+  place(new T.TubeGeometry(curve,16,r,7,false),0,11.29,statueZ,color);
+}
+for(const s of [-1,1]){
+  dome(s*.14,11.32,statueZ+.12,.12,stoneLight,[1,.48,1.33]);
+  // Bell sleeves widen toward the wrist, with a narrow hand beyond each cuff.
+  const sleeve=drapery([[0,.16,.14,0,0],[.16,.176,.15,0,0],[.42,.14,.12,0,0],
+    [.65,.125,.112,0,0],[.73,.17,.14,0,0]],7,.065);
+  place(sleeve,s*.22,12.83,statueZ,stoneLight,0,-s*1.38);
+  dome(s*.997,12.987,statueZ+.014,.115,stoneLight,[1.25,.51,.69]);
+  for(let k=0;k<4;k++)detail([[s*1.035,1.699+k*.011,.06-k*.027],
+    [s*(1.16-.018*Math.abs(k-1)),1.72+k*.012,.059-k*.026]],.014,stoneLight);
+  detail([[s*.99,1.71,.076],[s*1.045,1.785,.109]],.025,stoneLight);
+}
+// Modelling the hair and beard in the same pale stone keeps the face legible in raking light.
+dome(0,13.03,statueZ,.119,stoneLight,[.81,1.15,.81]);
+dome(0,13.225,statueZ-.034,.187,stoneShadow,[.91,1.22,.79]);
+dome(0,13.215,statueZ+.061,.153,stoneLight,[.9,1.22,.76]);
+for(const s of [-1,1]){
+  dome(s*.132,13.15,statueZ+.012,.077,stoneShadow,[.6,1.9,.86]);
+  detail([[s*.022,1.954,.17],[s*.064,1.968,.168],[s*.098,1.955,.146]],.012,stoneShadow);
+  detail([[s*.027,1.931,.174],[s*.057,1.94,.176],[s*.084,1.934,.158]],.006,stoneShadow);
+  detail([[s*.054,2.116,.104],[s*.119,2.064,.088],[s*.143,1.97,.074],
+    [s*.135,1.876,.076],[s*.161,1.812,.045]],.017,stoneShadow);
+  detail([[s*.108,1.935,.116],[s*.103,1.858,.137],[s*.066,1.81,.154],[0,1.78,.139]],.022,stoneShadow);
+}
+dome(0,13.195,statueZ+.171,.035,stoneLight,[.74,1.36,.94]);
+dome(0,13.098,statueZ+.115,.093,stoneShadow,[1,.85,.54]);
+detail([[-.042,1.857,.163],[0,1.851,.177],[.042,1.857,.163]],.007,stoneLight);
+detail([[-.21,1.57,.12],[-.085,1.33,.169],[.12,1.16,.127],[.19,1.11,.06]],.036,white);
+detail([[.18,1.1,.071],[.09,.81,.173],[-.08,.47,.176],[-.2,.12,.161]],.026,white);
 for(let i=0;i<5;i++)box(0,.10+i*.17,17,16.55-i*.38,.19,8.8-i*.42,0x899599);
 box(0,.91,16.95,14.95,.17,7.14,0xac6049);
 for(const x of [-2.68,0,2.68])panel(x,.97,14.04,2.4,4.95,0,false);
@@ -141,6 +215,11 @@ box(0,5.62,15.3,8.65,.43,2.95,white);
 const vault=new T.CylinderGeometry(2.45,2.45,2.85,28,1,true,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2);
 place(vault,0,5.8,15.44,wall);
 rib(0,5.8,16.91,2.46,.16,white,0,Math.PI);
+for(const radius of [1.02,1.23])rib(0,5.82,14.22,radius,.065,white,0,Math.PI);
+for(let i=1;i<8;i++){
+  const a=i*Math.PI/8;
+  bar([0,5.82,14.26],[1.2*Math.cos(a),5.82+1.2*Math.sin(a),14.26],.035,white);
+}
 for(const x of [-5.94,5.94]){
   const z=13.08,w=3.6;
   box(x,12.55,z,w,25.1,w,wall);
@@ -168,8 +247,9 @@ for(const x of [-5.94,5.94]){
   }
   for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){
     const fx=x+1.3*Math.sin(a),fz=z+1.3*Math.cos(a);
-    arch(x+1.69*Math.sin(a),25.34,z+1.69*Math.cos(a),1.36,2.73,0x454746,a);
-    rib(x+1.73*Math.sin(a),27.38,z+1.73*Math.cos(a),.68,.14,white,a,Math.PI);
+    arch(x+1.92*Math.sin(a),25.34,z+1.92*Math.cos(a),1.36,2.73,0x454746,a);
+    rib(x+1.94*Math.sin(a),27.38,z+1.94*Math.cos(a),.68,.14,white,a,Math.PI);
+    for(const u of [-.68,.68])pillar(x+1.94*Math.sin(a)+u*Math.cos(a),26.37,z+1.94*Math.cos(a)-u*Math.sin(a),.115,.15,2.02,white);
     rib(fx,27.3,fz,.8,.16,white,a,Math.PI);
     for(const u of [-.8,.8])pillar(fx+u*Math.cos(a),26.28,fz-u*Math.sin(a),.15,.18,2.1,white);
   }
@@ -295,16 +375,19 @@ clay.wrapS=clay.wrapT=T.RepeatWrapping;
 clay.colorSpace=T.SRGBColorSpace;
 clay.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
 for(const [color,parts] of batches){
-  const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({color,map:color===tile?clay:null,roughness:.92,flatShading:true}));
+  const mesh=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({color,map:color===tile?clay:null,roughness:.92,flatShading:color!==stoneLight&&color!==stoneShadow}));
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
   parts.forEach(g=>g.dispose());
 }
 batches.clear();
 const floor=new T.Mesh(new T.PlaneGeometry(1500,1500),new T.MeshStandardMaterial({color:0xd5dfd2}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.63;floor.receiveShadow=true;scene.add(floor);
-const views={overview:[35,37,76],front:[0,22,78],top:[.1,97,15]};
+const views={overview:[35,37,76],front:[0,26,89],top:[.1,97,15],statue:[.72,13.05,21.8]};
 function view(name){
   controls.target.set(0,name==='top'?4:14,name==='front'?14:5);
+  if(name==='front')controls.target.y=17.4;
+  controls.minDistance=name==='statue'?2.15:18;
+  if(name==='statue')controls.target.set(0,12.75,14.95);
   camera.position.fromArray(views[name]);
   if(canvas.clientWidth<canvas.clientHeight) camera.position.sub(controls.target).multiplyScalar(1.38).add(controls.target);
   controls.update();
