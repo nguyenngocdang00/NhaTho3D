@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bên trong nhà thờ · Giáo xứ Bảo Sơn</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2e9;color:#243e34;font:15px/1.4 system-ui,sans-serif}header,footer,nav,.walk{display:flex;align-items:center;gap:8px}
+header{height:54px;justify-content:space-between;padding:0 3vw;background:#faf9f2}header b{font:600 20px Georgia,serif}a{color:inherit}main{height:calc(100dvh - 54px);position:relative}canvas{width:100%;height:100%;display:block;touch-action:none}footer{position:absolute;bottom:16px;left:3%;right:3%;justify-content:space-between;pointer-events:none;align-items:end}nav,.walk{pointer-events:auto;background:#faf9f2;padding:4px;gap:2px;border-radius:7px;box-shadow:0 2px 12px #30291f38}button{font:inherit;padding:8px 11px;color:inherit;background:none;border:0;border-radius:4px;cursor:pointer}button[aria-pressed=true]{background:#284e40;color:white}.hint{background:#faf9f2de;border-radius:4px;padding:4px 8px;font-size:13px}#status{position:absolute;top:40%;width:100%;text-align:center}@media(max-width:840px){.hint{display:none}}@media(max-width:520px){footer{flex-wrap:wrap;justify-content:center}button{font-size:14px;padding:8px}.walk{order:-1}nav{flex-basis:100%;justify-content:center}header b{font-size:17px}}
+</style><script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script></head>
+<body><header><b>Bên trong nhà thờ Bảo Sơn</b><a href="./">Ra sân nhà thờ</a></header>
+<main><canvas tabindex="0" aria-label="Nội thất nhà thờ. Kéo để nhìn quanh, dùng phím mũi tên lên và xuống để đi dọc lối giữa."></canvas><p id="status" role="status">Đang dựng nội thất…</p>
+<footer><nav aria-label="Vị trí tham quan"><button data-place="door">Cửa chính</button><button data-place="altar">Cung thánh</button><button data-place="choir">Gác ca đoàn</button></nav><span class="hint">Kéo để nhìn quanh · ↑ ↓ để đi dọc lối giữa</span><div class="walk"><button id="back">Lùi</button><button id="forward">Tiến</button></div></footer></main>
+<script type="module" src="./interior.js"></script></body></html>
